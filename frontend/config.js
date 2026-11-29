@@ -3,7 +3,7 @@
 //  Cole aqui a URL do seu serviço no Render (sem barra no final).
 //  O index.html e o dashboard.html leem daqui.
 // =====================================================================
-window.API_RENDER = 'https://COLOQUE-A-URL-DO-RENDER.onrender.com';
+window.API_RENDER = 'https://t3-p1-a7-sprint-8-o-centro-de-comando.onrender.com';
 
 // Escolhe a API automaticamente:
 // - rodando no seu computador -> http://localhost:3000
