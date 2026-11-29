@@ -886,3 +886,707 @@ button:disabled {
 #btnDashboard.escondido {
     display: none;
 }
+
+/* =====================================================================
+   VISUAL MODERNO (Sprint 8)
+   Verde institucional do IFPR + violeta para a IA. Sobrescreve as
+   cores e formas das Sprints anteriores sem mudar o HTML.
+   ===================================================================== */
+
+:root {
+    --tinta: #0f1b2d;
+    --tinta-2: #4b5b70;
+    --tinta-3: #8593a6;
+    --fundo-app: #e8edf2;
+    --superficie: #ffffff;
+    --superficie-2: #f4f6f9;
+    --linha: #e2e7ee;
+    --verde: #1f9d55;
+    --verde-escuro: #167a41;
+    --verde-claro: #e3f4ea;
+    --violeta: #6d4aff;
+    --violeta-claro: #f1edff;
+    --raio-grande: 24px;
+    --raio: 14px;
+    --fonte-titulo: 'Bricolage Grotesque', 'Plus Jakarta Sans', -apple-system, sans-serif;
+    --fonte-texto: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+body {
+    font-family: var(--fonte-texto);
+    color: var(--tinta);
+    background:
+        radial-gradient(1200px 600px at 10% -10%, #d7f0e2 0%, transparent 60%),
+        radial-gradient(900px 500px at 110% 110%, #e6e0ff 0%, transparent 55%),
+        var(--fundo-app);
+    -webkit-font-smoothing: antialiased;
+}
+
+.chat-container {
+    max-width: 720px;
+    height: 92vh;
+    border-radius: var(--raio-grande);
+    background: var(--superficie);
+    border: 1px solid rgba(15, 27, 45, 0.06);
+    box-shadow: 0 1px 2px rgba(15, 27, 45, 0.06), 0 24px 60px -20px rgba(15, 27, 45, 0.25);
+}
+
+/* ----- Cabeçalho ----- */
+.chat-header {
+    background: var(--superficie);
+    color: var(--tinta);
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--linha);
+    gap: 14px;
+}
+
+.chat-header h3 {
+    font-family: var(--fonte-titulo);
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--tinta);
+    margin-bottom: 4px;
+}
+
+.jogador-atual {
+    font-size: 0.85rem;
+    color: var(--tinta-2);
+    opacity: 1;
+}
+
+.contador-online {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--verde-escuro);
+    background: var(--verde-claro);
+    border-radius: 999px;
+    width: fit-content;
+}
+
+.contador-online.escondido { display: none; }
+
+.header-botoes { gap: 8px; }
+
+.header-botoes button {
+    font-family: var(--fonte-texto);
+    font-size: 0.82rem !important;
+    font-weight: 600;
+    padding: 8px 12px !important;
+    color: var(--tinta) !important;
+    background: var(--superficie-2) !important;
+    border: 1px solid var(--linha) !important;
+    border-radius: 10px !important;
+    box-shadow: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.header-botoes button:hover:not(:disabled) {
+    background: #eaeef3 !important;
+    border-color: #cfd7e1 !important;
+}
+
+/* O botão que troca de tela é o principal */
+#btnSala {
+    background: var(--tinta) !important;
+    color: #ffffff !important;
+    border-color: var(--tinta) !important;
+}
+
+#btnSala:hover:not(:disabled) { background: #22324a !important; }
+
+#btnDocumento.ativo {
+    background: var(--verde) !important;
+    color: #ffffff !important;
+    border-color: var(--verde) !important;
+}
+
+#btnDashboard {
+    background: var(--violeta-claro) !important;
+    color: var(--violeta) !important;
+    border-color: #ddd4ff !important;
+}
+
+#btnLimpar { color: #c0392b !important; }
+
+/* ----- Área das mensagens ----- */
+.chat-box,
+.sala-box {
+    background: var(--superficie-2);
+    padding: 24px;
+    gap: 12px;
+}
+
+.chat-box::-webkit-scrollbar-thumb {
+    background: #cfd7e1;
+    border-radius: 10px;
+}
+
+.msg,
+.msg-sala {
+    max-width: 78%;
+    padding: 11px 15px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    box-shadow: none;
+}
+
+.user,
+.msg-sala.minha {
+    background: var(--verde);
+    color: #ffffff;
+    border: none;
+    border-radius: 18px 18px 6px 18px;
+}
+
+.ai,
+.msg-sala.outra {
+    background: var(--superficie);
+    color: var(--tinta);
+    border: 1px solid var(--linha);
+    border-radius: 18px 18px 18px 6px;
+}
+
+.msg-sala.bot {
+    background: var(--violeta-claro);
+    border: 1px solid #ddd4ff;
+    color: var(--tinta);
+    border-radius: 18px 18px 18px 6px;
+}
+
+.msg-sala-autor {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    opacity: 1;
+}
+
+.msg-sala.outra .msg-sala-autor { color: var(--verde-escuro); }
+.msg-sala.minha .msg-sala-autor { color: rgba(255, 255, 255, 0.85); }
+.msg-sala.bot .msg-sala-autor { color: var(--violeta); }
+
+.ai strong { color: var(--tinta); }
+.ai a { color: var(--verde-escuro); }
+.ai code { background: var(--superficie-2); color: var(--tinta); border-radius: 6px; }
+.ai pre { border-radius: 10px; }
+.ai blockquote { border-left-color: var(--verde); }
+
+.carregando { color: var(--tinta-3); }
+
+.imagem-chat { border-radius: 12px; }
+
+.aviso-sala {
+    background: var(--superficie);
+    color: var(--tinta-2);
+    border: 1px solid var(--linha);
+}
+
+.digitando-sala {
+    background: var(--superficie-2);
+    color: var(--tinta-3);
+    padding: 0 24px 6px;
+}
+
+/* ----- Escrever ----- */
+.input-area {
+    background: var(--superficie);
+    border-top: 1px solid var(--linha);
+    padding: 14px 16px;
+    gap: 10px;
+    align-items: center;
+}
+
+.input-area input,
+#userInput {
+    font-family: var(--fonte-texto);
+    font-size: 0.95rem;
+    color: var(--tinta);
+    background: var(--superficie-2);
+    border: 1px solid var(--linha);
+    border-radius: 999px;
+    padding: 13px 18px;
+    box-shadow: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.input-area input:focus,
+#userInput:focus {
+    outline: none;
+    background: var(--superficie);
+    border-color: var(--verde);
+    box-shadow: 0 0 0 4px rgba(31, 157, 85, 0.15);
+}
+
+#btnEnviar {
+    font-family: var(--fonte-texto);
+    font-weight: 700;
+    background: var(--verde);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 22px;
+    box-shadow: none;
+    transition: background 0.15s ease;
+}
+
+#btnEnviar:hover:not(:disabled) { background: var(--verde-escuro); }
+
+.btn-anexar {
+    background: var(--superficie-2) !important;
+    border: 1px solid var(--linha);
+    border-radius: 999px !important;
+    width: 46px;
+    height: 46px;
+    padding: 0 !important;
+}
+
+.barra-documento {
+    background: var(--verde-claro);
+    border-top: 1px solid #c9e9d6;
+    color: var(--tinta);
+}
+
+.btn-doc {
+    background: var(--verde);
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.btn-doc:hover { background: var(--verde-escuro); }
+
+.preview-area {
+    background: var(--superficie-2);
+    border-top: 1px solid var(--linha);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(31, 157, 85, 0.45);
+    outline-offset: 2px;
+}
+
+/* ----- Login ----- */
+.overlay {
+    background: rgba(15, 27, 45, 0.45);
+    backdrop-filter: blur(6px);
+}
+
+.cartao {
+    border-radius: 20px;
+    border: 1px solid var(--linha);
+    box-shadow: 0 24px 60px -20px rgba(15, 27, 45, 0.4);
+}
+
+.cartao h2 {
+    font-family: var(--fonte-titulo);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--tinta);
+}
+
+.abas {
+    background: var(--superficie-2);
+    border-radius: 12px;
+    padding: 4px;
+}
+
+.cartao .aba {
+    font-family: var(--fonte-texto);
+    font-weight: 600;
+    background: transparent;
+    color: var(--tinta-2);
+    border-radius: 9px;
+}
+
+.cartao .aba.ativa,
+.cartao .aba.ativa:hover {
+    background: var(--superficie);
+    color: var(--tinta);
+    box-shadow: 0 1px 3px rgba(15, 27, 45, 0.12);
+}
+
+.cartao input,
+#formAuth input {
+    font-family: var(--fonte-texto);
+    background: var(--superficie-2);
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+}
+
+.cartao input:focus,
+#formAuth input:focus {
+    outline: none;
+    background: var(--superficie);
+    border-color: var(--verde);
+    box-shadow: 0 0 0 4px rgba(31, 157, 85, 0.15);
+}
+
+.cartao button {
+    font-family: var(--fonte-texto);
+    font-weight: 700;
+    background: var(--verde);
+    border-radius: 12px;
+}
+
+.cartao button:hover:not(:disabled) { background: var(--verde-escuro); }
+
+.cartao .btn-fechar {
+    background: var(--superficie-2);
+    color: var(--tinta);
+}
+
+/* ----- Ranking ----- */
+.tabela-ranking th {
+    color: var(--tinta-3);
+    background: transparent;
+    border-bottom: 1px solid var(--linha);
+}
+
+.tabela-ranking td { border-bottom: 1px solid var(--linha); }
+.tabela-ranking tbody tr:nth-child(1) { background: #fff8e1; }
+.tabela-ranking tr.eu td { background: var(--verde-claro); }
+
+/* ----- Avisos ----- */
+.aviso-xp {
+    font-family: var(--fonte-titulo);
+    border-radius: 999px;
+    box-shadow: 0 12px 30px -10px rgba(15, 27, 45, 0.35);
+}
+
+.aviso-xp.ganhou { background: var(--verde); }
+.aviso-xp.perdeu { background: #c0392b; }
+
+.status-api {
+    font-family: var(--fonte-texto);
+    background: var(--superficie);
+    color: var(--tinta-2);
+    border: 1px solid var(--linha);
+    box-shadow: 0 8px 24px -12px rgba(15, 27, 45, 0.3);
+}
+
+.status-api.online .status-luz { background: var(--verde); box-shadow: 0 0 0 3px var(--verde-claro); }
+
+@media (max-width: 640px) {
+    .chat-container { height: 100vh; max-width: 100%; border-radius: 0; border: none; }
+    .chat-box, .sala-box { padding: 16px; }
+    .msg, .msg-sala { max-width: 88%; }
+}
+
+.msg-sala.bot .msg-sala-texto ul,
+.msg-sala.bot .msg-sala-texto ol {
+    padding-left: 20px;
+    margin: 4px 0;
+}
+
+/* =====================================================================
+   MODO ESCURO
+   Reaproveita o visual moderno trocando as variáveis de cor,
+   mais alguns ajustes onde a versão clara usava cores fixas.
+   ===================================================================== */
+
+:root {
+    color-scheme: dark;
+    --tinta: #e8edf5;
+    --tinta-2: #a9b5c7;
+    --tinta-3: #7f8ca2;
+    --fundo-app: #0a0f18;
+    --superficie: #121a27;
+    --superficie-2: #0e1520;
+    --superficie-3: #182234;
+    --linha: #243149;
+    --verde: #2fbf71;
+    --verde-escuro: #1d9a54;
+    --verde-botao: #188548;
+    --verde-claro: rgba(47, 191, 113, 0.14);
+    --violeta: #a99aff;
+    --violeta-claro: rgba(124, 99, 255, 0.16);
+    --violeta-borda: rgba(169, 154, 255, 0.35);
+}
+
+body {
+    background:
+        radial-gradient(900px 520px at 8% -8%, rgba(47, 191, 113, 0.16) 0%, transparent 60%),
+        radial-gradient(800px 500px at 108% 108%, rgba(124, 99, 255, 0.18) 0%, transparent 55%),
+        var(--fundo-app);
+}
+
+.chat-container {
+    background: var(--superficie);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.4),
+        0 30px 80px -20px rgba(0, 0, 0, 0.7),
+        0 0 120px -40px rgba(47, 191, 113, 0.35);
+}
+
+/* Cabeçalho de vidro */
+.chat-header {
+    background: linear-gradient(180deg, rgba(24, 34, 52, 0.95), rgba(18, 26, 39, 0.95));
+    border-bottom: 1px solid var(--linha);
+}
+
+.chat-header h3 {
+    color: #ffffff;
+    background: linear-gradient(90deg, #ffffff 0%, #c9f2db 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.contador-online { color: #7ee2aa; }
+
+.header-botoes button {
+    background: var(--superficie-3) !important;
+    color: var(--tinta) !important;
+    border-color: var(--linha) !important;
+}
+
+.header-botoes button:hover:not(:disabled) {
+    background: #1f2b40 !important;
+    border-color: #34445f !important;
+}
+
+#btnSala {
+    background: var(--verde) !important;
+    color: #04140b !important;
+    border-color: var(--verde) !important;
+}
+
+#btnSala:hover:not(:disabled) { background: #3fd182 !important; }
+
+#btnDocumento.ativo {
+    background: var(--verde) !important;
+    color: #04140b !important;
+    border-color: var(--verde) !important;
+}
+
+#btnDashboard {
+    background: var(--violeta-claro) !important;
+    color: #cfc6ff !important;
+    border-color: var(--violeta-borda) !important;
+}
+
+#btnLimpar { color: #ff8f86 !important; }
+
+/* Mensagens */
+.chat-box,
+.sala-box,
+.digitando-sala {
+    background: var(--superficie-2);
+}
+
+.chat-box::-webkit-scrollbar-thumb { background: #2a3850; }
+
+.user,
+.msg-sala.minha {
+    background: linear-gradient(135deg, #1d9a54 0%, #15753f 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 20px -10px rgba(47, 191, 113, 0.6);
+}
+
+.ai,
+.msg-sala.outra {
+    background: var(--superficie-3);
+    border-color: var(--linha);
+    color: var(--tinta);
+}
+
+.msg-sala.bot {
+    background: var(--violeta-claro);
+    border-color: var(--violeta-borda);
+    box-shadow: 0 8px 24px -14px rgba(124, 99, 255, 0.7);
+}
+
+.msg-sala.outra .msg-sala-autor { color: var(--verde); }
+.msg-sala.bot .msg-sala-autor { color: var(--violeta); }
+
+.ai strong { color: #ffffff; }
+.ai a { color: var(--verde); }
+.ai code { background: #0b111b; color: #d7e0ee; }
+.ai pre { background: #0b111b; }
+.ai th, .ai td { border-color: var(--linha); }
+
+.aviso-sala {
+    background: var(--superficie-3);
+    color: var(--tinta-2);
+    border-color: var(--linha);
+}
+
+/* Escrever */
+.input-area {
+    background: var(--superficie);
+    border-top-color: var(--linha);
+}
+
+.input-area input,
+#userInput {
+    background: var(--superficie-2);
+    color: var(--tinta);
+    border-color: var(--linha);
+}
+
+.input-area input::placeholder,
+#userInput::placeholder,
+.cartao input::placeholder { color: var(--tinta-3); }
+
+.input-area input:focus,
+#userInput:focus {
+    background: #0b111b;
+    border-color: var(--verde);
+    box-shadow: 0 0 0 4px rgba(47, 191, 113, 0.18);
+}
+
+#btnEnviar {
+    background: var(--verde-botao);
+    color: #ffffff;
+}
+
+#btnEnviar:hover:not(:disabled) { background: #1d9a54; }
+
+.btn-anexar {
+    background: var(--superficie-3) !important;
+    color: var(--tinta) !important;
+    border-color: var(--linha);
+}
+
+.barra-documento {
+    background: rgba(47, 191, 113, 0.1);
+    border-top-color: rgba(47, 191, 113, 0.25);
+    color: var(--tinta);
+}
+
+.btn-doc { background: var(--verde-botao); color: #ffffff; }
+.btn-doc-remover { background: #b93a32; }
+.btn-doc-remover:hover { background: #9e2f28; }
+
+.preview-area {
+    background: var(--superficie-3);
+    border-top-color: var(--linha);
+}
+
+.preview-area span { color: var(--tinta-2); }
+
+button:disabled { opacity: 0.45; }
+
+/* Login e Ranking */
+.overlay { background: rgba(4, 7, 12, 0.6); }
+
+.cartao {
+    background: var(--superficie);
+    color: var(--tinta);
+    border-color: var(--linha);
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
+}
+
+.cartao h2 { color: #ffffff; }
+.cartao p { color: var(--tinta-2); }
+
+.abas { background: var(--superficie-2); }
+.cartao .aba { color: var(--tinta-2); }
+
+.cartao .aba.ativa,
+.cartao .aba.ativa:hover {
+    background: var(--superficie-3);
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.cartao input,
+#formAuth input {
+    background: var(--superficie-2);
+    color: var(--tinta);
+    border-color: var(--linha);
+}
+
+.cartao input:focus,
+#formAuth input:focus {
+    background: #0b111b;
+    border-color: var(--verde);
+    box-shadow: 0 0 0 4px rgba(47, 191, 113, 0.18);
+}
+
+.cartao button {
+    background: var(--verde-botao);
+    color: #ffffff;
+}
+
+.cartao button:hover:not(:disabled) { background: #1d9a54; }
+
+.cartao .btn-fechar {
+    background: var(--superficie-3);
+    color: var(--tinta);
+}
+
+.erro { color: #ff8f86; }
+.sucesso { color: #7ee2aa; }
+.vazio { color: var(--tinta-3); }
+
+.tabela-ranking th { color: var(--tinta-3); border-bottom-color: var(--linha); }
+.tabela-ranking td { color: var(--tinta); border-bottom-color: var(--linha); }
+.tabela-ranking tbody tr:nth-child(1) { background: rgba(255, 193, 7, 0.1); }
+.tabela-ranking tr.eu td { background: var(--verde-claro); }
+
+.titulo-novato { background: #243149; color: #c9d3e1; }
+.titulo-aventureiro { background: rgba(56, 182, 255, 0.15); color: #8fd3ff; }
+.titulo-lenda { background: rgba(255, 193, 7, 0.16); color: #ffd666; }
+
+/* Avisos */
+.aviso-xp.ganhou { background: var(--verde-botao); }
+.aviso-xp.perdeu { background: #b93a32; }
+
+.status-api {
+    background: var(--superficie);
+    color: var(--tinta-2);
+    border-color: var(--linha);
+    box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8);
+}
+
+.status-api.online .status-luz { background: var(--verde); box-shadow: 0 0 0 3px rgba(47, 191, 113, 0.25), 0 0 10px var(--verde); }
+
+/* Ajustes finais do modo escuro */
+.chat-header h3 {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: #ffffff;
+}
+
+.tabela-ranking tr.eu td { color: #7ee2aa; font-weight: 700; }
+.tabela-ranking .xp { color: var(--verde); }
+
+/* A luz de status fica no canto de cima, longe do campo de digitar */
+.status-api {
+    top: 16px;
+    bottom: auto;
+    right: 16px;
+}
+
+@media (max-width: 640px) {
+    .status-api {
+        top: auto;
+        bottom: 84px;
+        right: 12px;
+        padding: 4px 10px;
+        font-size: 0.75rem;
+    }
+    .input-area { padding: 12px; }
+    #btnEnviar { padding: 12px 16px; }
+}
+
+/* Títulos em Bricolage Grotesque */
+.chat-header h3,
+.cartao h2,
+.ranking-topo h2,
+.aviso-xp {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    font-optical-sizing: auto;
+}
+
+.chat-header h3 { font-size: 1.75rem; }
