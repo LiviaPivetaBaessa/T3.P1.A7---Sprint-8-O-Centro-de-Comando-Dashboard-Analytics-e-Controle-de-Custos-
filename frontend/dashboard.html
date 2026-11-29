@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centro de Comando · Mestre do Jogo IA</title>
+
+    <!-- Chart.js: gráficos do Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Socket.io (cliente): Dashboard em tempo real (Desafio Hacker) -->
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+
+    <style>
+        :root {
+            --fundo: #f4f6f9;
+            --superficie: #ffffff;
+            --borda: #e3e7ee;
+            --texto: #1d2530;
+            --texto-2: #5f6b7a;
+            --azul: #257de0;     /* série 1: tokens */
+            --laranja: #f47230;  /* série 2 */
+            --agua: #00b894;     /* série 3 */
+            --grade: #edf0f4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--fundo);
+            color: var(--texto);
+            min-height: 100vh;
+        }
+
+        .topo {
+            background: #007bff;
+            color: #fff;
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .topo h1 { font-size: 1.2rem; font-weight: 700; }
+        .topo small { display: block; opacity: 0.85; font-size: 0.8rem; margin-top: 2px; }
+
+        .topo-acoes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .topo-acoes select,
+        .topo-acoes a,
+        .topo-acoes button {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            font-family: inherit;
+        }
+
+        .topo-acoes select option { color: #1d2530; }
+
+        .ao-vivo {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 6px 10px;
+            border-radius: 999px;
+        }
+
+        .ao-vivo .ponto {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffc107;
+        }
+
+        .ao-vivo.conectado .ponto { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+        .ao-vivo.desconectado .ponto { background: #ef4444; }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px 40px;
+        }
+
+        .aviso {
+            background: var(--superficie);
+            border: 1px solid var(--borda);
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            color: var(--texto-2);
+        }
+
+        .aviso h2 { color: var(--texto); margin-bottom: 8px; font-size: 1.1rem; }
+        .aviso a { color: #007bff; font-weight: 600; }
+
+        .escondido { display: none !important; }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .kpi {
+            background: var(--superficie);
+            border: 1px solid var(--borda);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .kpi span { display: block; font-size: 0.78rem; color: var(--texto-2); font-weight: 500; }
+        .kpi strong { display: block; font-size: 1.7rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
+        .kpi small { display: block; font-size: 0.75rem; color: var(--texto-2); margin-top: 2px; }
+        .kpi.destaque strong { color: var(--azul); }
+
+        .kpi.pulsou { animation: pulsar 0.8s ease; }
+        @keyframes pulsar {
+            0% { box-shadow: 0 0 0 0 rgba(37, 125, 224, 0.45); }
+            100% { box-shadow: 0 0 0 14px rgba(37, 125, 224, 0); }
+        }
+
+        .grade {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 14px;
+        }
+
+        .cartao {
+            background: var(--superficie);
+            border: 1px solid var(--borda);
+            border-radius: 12px;
+            padding: 18px;
+            min-width: 0;
+        }
+
+        .cartao h2 { font-size: 0.95rem; font-weight: 600; }
+        .cartao p.sub { font-size: 0.78rem; color: var(--texto-2); margin: 2px 0 12px; }
+
+        .area-grafico { position: relative; height: 280px; }
+        .area-grafico.baixa { height: 220px; }
+
+        .largo { grid-column: 1 / -1; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--grade); }
+        th { color: var(--texto-2); font-weight: 500; font-size: 0.75rem; }
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+        .feed { list-style: none; font-size: 0.82rem; max-height: 220px; overflow-y: auto; }
+        .feed li { padding: 7px 0; border-bottom: 1px solid var(--grade); display: flex; justify-content: space-between; gap: 8px; }
+        .feed li .hora { color: var(--texto-2); font-variant-numeric: tabular-nums; }
+        .feed .vazio { color: var(--texto-2); justify-content: center; }
+
+        details { margin-top: 10px; font-size: 0.8rem; color: var(--texto-2); }
+        details summary { cursor: pointer; }
+        details table { margin-top: 8px; }
+
+        @media (max-width: 820px) {
+            .grade { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topo">
+        <div>
+            <h1>📊 Centro de Comando</h1>
+            <small id="subtitulo">Analytics e controle de custos da IA</small>
+        </div>
+        <div class="topo-acoes">
+            <span id="statusAoVivo" class="ao-vivo"><span class="ponto"></span><span id="statusTexto">Conectando...</span></span>
+            <select id="seletorDias" onchange="carregarDados()" title="Período">
+                <option value="7">Últimos 7 dias</option>
+                <option value="14">Últimos 14 dias</option>
+                <option value="30">Últimos 30 dias</option>
+            </select>
+            <button onclick="carregarDados()">🔄 Atualizar</button>
+            <a href="index.html">⬅ Voltar ao chat</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Mensagens de acesso (sem login / sem permissão / erro) -->
+        <div id="avisoAcesso" class="aviso escondido"></div>
+
+        <section id="painel" class="escondido">
+            <div class="kpis">
+                <div class="kpi destaque" id="kpiTokensCartao">
+                    <span>Tokens gastos (total)</span>
+                    <strong id="kpiTokens">0</strong>
+                    <small>Tokens = dinheiro na nuvem</small>
+                </div>
+                <div class="kpi">
+                    <span>Respostas da IA</span>
+                    <strong id="kpiRespostas">0</strong>
+                    <small id="kpiMedia">Média: 0 tokens por resposta</small>
+                </div>
+                <div class="kpi">
+                    <span>Mensagens no sistema</span>
+                    <strong id="kpiMensagens">0</strong>
+                    <small>Chat, documentos e sala pública</small>
+                </div>
+                <div class="kpi">
+                    <span>Usuários cadastrados</span>
+                    <strong id="kpiUsuarios">0</strong>
+                    <small id="kpiAdmins">0 administradores</small>
+                </div>
+            </div>
+
+            <div class="grade">
+                <div class="cartao">
+                    <h2>Tokens gastos por dia</h2>
+                    <p class="sub" id="subTokens">Últimos 7 dias · sobe em tempo real</p>
+                    <div class="area-grafico">
+                        <canvas id="graficoTokens"></canvas>
+                    </div>
+                    <details>
+                        <summary>Ver como tabela</summary>
+                        <table id="tabelaDias"></table>
+                    </details>
+                </div>
+
+                <div class="cartao">
+                    <h2>Tokens por origem</h2>
+                    <p class="sub">Onde a IA mais gasta (todo o período)</p>
+                    <div class="area-grafico">
+                        <canvas id="graficoOrigem"></canvas>
+                    </div>
+                </div>
+
+                <div class="cartao largo">
+                    <h2>Horários de pico</h2>
+                    <p class="sub" id="subHoras">Mensagens por hora do dia (horário de Brasília)</p>
+                    <div class="area-grafico baixa">
+                        <canvas id="graficoHoras"></canvas>
+                    </div>
+                </div>
+
+                <div class="cartao">
+                    <h2>Quem mais gasta tokens</h2>
+                    <p class="sub">Top 5 usuários (chat privado e documentos)</p>
+                    <table id="tabelaTop"></table>
+                </div>
+
+                <div class="cartao">
+                    <h2>Gastos ao vivo</h2>
+                    <p class="sub">Cada resposta da IA aparece aqui na hora</p>
+                    <ul id="feed" class="feed"><li class="vazio">Aguardando atividade...</li></ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- URL da API (Render): fica só no config.js -->
+    <script src="config.js"></script>
+    <script>
+        // ====== CONFIGURAÇÃO (mesma do chat) ======
+        const API_URL = window.API_URL; // definida no config.js (única linha a trocar por Sprint)
+        const CHAVE_TOKEN = 'token_saas';
+        const FUSO = 'America/Sao_Paulo';
+
+        const NOMES_ORIGEM = { chat: '🎲 Chat do jogo', documento: '📄 Documentos (RAG)', sala: '💬 Sala pública' };
+        const CORES_ORIGEM = { chat: '#257de0', documento: '#f47230', sala: '#00b894' };
+        const ORDEM_ORIGEM = ['chat', 'documento', 'sala'];
+
+        Chart.defaults.locale = 'pt-BR'; // números no formato brasileiro (25.400)
+
+        let dados = null;
+        let graficoTokens = null;
+        let graficoOrigem = null;
+        let graficoHoras = null;
+        let socket = null;
+
+        const numero = (n) => Number(n || 0).toLocaleString('pt-BR');
+
+        function lerToken() {
+            try { return localStorage.getItem(CHAVE_TOKEN); } catch { return null; }
+        }
+
+        function salvarToken(token) {
+            try { localStorage.setItem(CHAVE_TOKEN, token); } catch { /* sem storage */ }
+        }
+
+        function mostrarAviso(titulo, texto) {
+            const aviso = document.getElementById('avisoAcesso');
+            aviso.innerHTML = '';
+            const h2 = document.createElement('h2');
+            h2.innerText = titulo;
+            const p = document.createElement('p');
+            p.innerHTML = texto; // textos fixos deste arquivo
+            aviso.append(h2, p);
+            aviso.classList.remove('escondido');
+            document.getElementById('painel').classList.add('escondido');
+        }
+
+        async function apiFetch(caminho) {
+            return fetch(`${API_URL}${caminho}`, {
+                headers: { 'Authorization': `Bearer ${lerToken()}` } // o crachá JWT vai no header
+            });
+        }
+
+        // ====== INÍCIO: confere quem está entrando ======
+        async function iniciar() {
+            if (!lerToken()) {
+                return mostrarAviso('🔐 Faça login primeiro', 'Entre pelo <a href="index.html">chat</a> com uma conta de administrador e volte aqui.');
+            }
+
+            try {
+                // O perfil devolve um crachá novo se o papel mudou no banco (ex: virou admin no Atlas)
+                const respostaPerfil = await apiFetch('/api/auth/perfil');
+                if (respostaPerfil.status === 401) {
+                    return mostrarAviso('🔐 Sessão expirada', 'Faça login de novo pelo <a href="index.html">chat</a>.');
+                }
+                const perfil = await respostaPerfil.json();
+                if (perfil.novoToken) salvarToken(perfil.novoToken);
+                document.getElementById('subtitulo').innerText = `Analytics e controle de custos da IA · ${perfil.nome}`;
+            } catch (e) {
+                return mostrarAviso('⚠️ API offline', 'Não foi possível falar com o servidor. Tente de novo em alguns segundos.');
+            }
+
+            await carregarDados();
+            conectarTempoReal();
+        }
+
+        // ====== BUSCA OS DADOS (rota protegida por autenticarToken + apenasAdmin) ======
+        async function carregarDados() {
+            const dias = document.getElementById('seletorDias').value;
+            try {
+                const response = await apiFetch(`/api/analytics/tokens?dias=${dias}`);
+
+                if (response.status === 401) {
+                    return mostrarAviso('🔐 Sessão expirada', 'Faça login de novo pelo <a href="index.html">chat</a>.');
+                }
+                if (response.status === 403) {
+                    return mostrarAviso('⛔ Acesso negado (403)', 'Esta área é só para administradores. Se você acabou de virar admin no MongoDB Atlas, recarregue a página ou faça login de novo.');
+                }
+                if (!response.ok) throw new Error('Erro no servidor');
+
+                dados = await response.json();
+                document.getElementById('avisoAcesso').classList.add('escondido');
+                document.getElementById('painel').classList.remove('escondido');
+                desenharTudo();
+            } catch (e) {
+                console.error(e);
+                mostrarAviso('⚠️ Erro ao carregar', 'Não foi possível buscar as estatísticas. Tente atualizar.');
+            }
+        }
+
+        // ====== DESENHO ======
+        function desenharTudo() {
+            atualizarKpis();
+            desenharGraficoTokens();
+            desenharGraficoOrigem();
+            desenharGraficoHoras();
+            desenharTabelaDias();
+            desenharTopUsuarios();
+            document.getElementById('subTokens').innerText = `Últimos ${dados.periodoDias} dias · sobe em tempo real`;
+            document.getElementById('subHoras').innerText = `Mensagens por hora do dia, últimos ${dados.periodoDias} dias (horário de Brasília)`;
+        }
+
+        function atualizarKpis() {
+            const t = dados.totais;
+            t.mediaTokensPorResposta = t.respostasIA ? Math.round(t.totalTokens / t.respostasIA) : 0;
+            document.getElementById('kpiTokens').innerText = numero(t.totalTokens);
+            document.getElementById('kpiRespostas').innerText = numero(t.respostasIA);
+            document.getElementById('kpiMedia').innerText = `Média: ${numero(t.mediaTokensPorResposta)} tokens por resposta`;
+            document.getElementById('kpiMensagens').innerText = numero(t.totalMensagens);
+            document.getElementById('kpiUsuarios').innerText = numero(t.totalUsuarios);
+            document.getElementById('kpiAdmins').innerText = `${numero(t.totalAdmins)} ${t.totalAdmins === 1 ? 'administrador' : 'administradores'}`;
+        }
+
+        // Visual comum: marcas finas, grade discreta, um eixo só
+        const eixoX = { grid: { display: false }, ticks: { color: '#5f6b7a', font: { size: 11 } }, border: { color: '#d5dbe3' } };
+        const eixoY = { beginAtZero: true, grid: { color: '#edf0f4' }, ticks: { color: '#5f6b7a', font: { size: 11 }, precision: 0 }, border: { display: false } };
+        const dicaPadrao = { backgroundColor: '#1d2530', padding: 10, cornerRadius: 6, displayColors: false };
+
+        function rotuloDia(iso) {
+            const [ano, mes, dia] = iso.split('-');
+            return `${dia}/${mes}`;
+        }
+
+        function desenharGraficoTokens() {
+            const rotulos = dados.porDia.map((d) => rotuloDia(d.data));
+            const valores = dados.porDia.map((d) => d.tokens);
+
+            if (graficoTokens) {
+                graficoTokens.data.labels = rotulos;
+                graficoTokens.data.datasets[0].data = valores;
+                return graficoTokens.update();
+            }
+
+            graficoTokens = new Chart(document.getElementById('graficoTokens'), {
+                type: 'bar',
+                data: {
+                    labels: rotulos,
+                    datasets: [{
+                        label: 'Tokens gastos',
+                        data: valores,
+                        backgroundColor: '#257de0',
+                        hoverBackgroundColor: '#1a63b8',
+                        borderRadius: { topLeft: 4, topRight: 4 },
+                        borderSkipped: 'bottom',
+                        maxBarThickness: 48
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }, // uma série só: o título já diz o que é
+                        tooltip: {
+                            ...dicaPadrao,
+                            callbacks: {
+                                title: (itens) => `Dia ${itens[0].label}`,
+                                label: (item) => {
+                                    const dia = dados.porDia[item.dataIndex];
+                                    return [`${numero(item.raw)} tokens`, `${numero(dia.mensagens)} mensagens`];
+                                }
+                            }
+                        }
+                    },
+                    scales: { x: eixoX, y: eixoY }
+                }
+            });
+        }
+
+        function linhasOrigem() {
+            return ORDEM_ORIGEM.map((origem) => {
+                const item = dados.porOrigem.find((o) => o.origem === origem);
+                return { origem, tokens: item ? item.tokens : 0, mensagens: item ? item.mensagens : 0 };
+            });
+        }
+
+        function desenharGraficoOrigem() {
+            const linhas = linhasOrigem();
+            const rotulos = linhas.map((l) => NOMES_ORIGEM[l.origem]);
+            const valores = linhas.map((l) => l.tokens);
+
+            if (graficoOrigem) {
+                graficoOrigem.data.datasets[0].data = valores;
+                return graficoOrigem.update();
+            }
+
+            graficoOrigem = new Chart(document.getElementById('graficoOrigem'), {
+                type: 'bar',
+                data: {
+                    labels: rotulos, // o nome de cada barra fica no eixo: a cor não é a única pista
+                    datasets: [{
+                        label: 'Tokens',
+                        data: valores,
+                        backgroundColor: linhas.map((l) => CORES_ORIGEM[l.origem]),
+                        borderRadius: { topRight: 4, bottomRight: 4 },
+                        borderSkipped: 'left',
+                        maxBarThickness: 36
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            ...dicaPadrao,
+                            callbacks: {
+                                label: (item) => {
+                                    const linha = linhasOrigem()[item.dataIndex];
+                                    return [`${numero(linha.tokens)} tokens`, `${numero(linha.mensagens)} mensagens`];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { ...eixoY, grid: { color: '#edf0f4' } },
+                        y: { ...eixoX, ticks: { color: '#1d2530', font: { size: 12 } } }
+                    }
+                }
+            });
+        }
+
+        function desenharGraficoHoras() {
+            const rotulos = dados.porHora.map((h) => `${String(h.hora).padStart(2, '0')}h`);
+            const valores = dados.porHora.map((h) => h.mensagens);
+
+            if (graficoHoras) {
+                graficoHoras.data.datasets[0].data = valores;
+                return graficoHoras.update();
+            }
+
+            graficoHoras = new Chart(document.getElementById('graficoHoras'), {
+                type: 'bar',
+                data: {
+                    labels: rotulos,
+                    datasets: [{
+                        label: 'Mensagens',
+                        data: valores,
+                        backgroundColor: '#00b894',
+                        hoverBackgroundColor: '#008f73',
+                        borderRadius: { topLeft: 4, topRight: 4 },
+                        borderSkipped: 'bottom',
+                        maxBarThickness: 28
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            ...dicaPadrao,
+                            callbacks: {
+                                title: (itens) => `Das ${itens[0].label} às ${String(itens[0].dataIndex + 1).padStart(2, '0')}h`,
+                                label: (item) => `${numero(item.raw)} mensagens · ${numero(dados.porHora[item.dataIndex].tokens)} tokens`
+                            }
+                        }
+                    },
+                    scales: { x: eixoX, y: eixoY }
+                }
+            });
+        }
+
+        function desenharTabelaDias() {
+            const tabela = document.getElementById('tabelaDias');
+            tabela.innerHTML = '<thead><tr><th>Dia</th><th class="num">Tokens</th><th class="num">Mensagens</th></tr></thead>';
+            const corpo = document.createElement('tbody');
+            dados.porDia.forEach((d) => {
+                const tr = document.createElement('tr');
+                [rotuloDia(d.data), numero(d.tokens), numero(d.mensagens)].forEach((valor, i) => {
+                    const td = document.createElement('td');
+                    td.innerText = valor;
+                    if (i > 0) td.className = 'num';
+                    tr.appendChild(td);
+                });
+                corpo.appendChild(tr);
+            });
+            tabela.appendChild(corpo);
+        }
+
+        function desenharTopUsuarios() {
+            const tabela = document.getElementById('tabelaTop');
+            tabela.innerHTML = '<thead><tr><th>#</th><th>Usuário</th><th class="num">Tokens</th><th class="num">Respostas</th></tr></thead>';
+            const corpo = document.createElement('tbody');
+
+            if (dados.topUsuarios.length === 0) {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 4;
+                td.innerText = 'Ainda não há gastos registrados.';
+                tr.appendChild(td);
+                corpo.appendChild(tr);
+            }
+
+            dados.topUsuarios.forEach((u, i) => {
+                const tr = document.createElement('tr');
+                [`${i + 1}º`, u.nome, numero(u.tokens), numero(u.respostas)].forEach((valor, j) => {
+                    const td = document.createElement('td');
+                    td.innerText = valor; // innerText: nome do usuário não vira HTML
+                    if (j > 1) td.className = 'num';
+                    tr.appendChild(td);
+                });
+                corpo.appendChild(tr);
+            });
+            tabela.appendChild(corpo);
+        }
+
+        // ====== DESAFIO HACKER: DASHBOARD EM TEMPO REAL ======
+        function definirStatus(estado, texto) {
+            document.getElementById('statusAoVivo').className = `ao-vivo ${estado}`;
+            document.getElementById('statusTexto').innerText = texto;
+        }
+
+        function diaDeHoje() {
+            return new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        }
+
+        function conectarTempoReal() {
+            if (socket) return;
+
+            // painel: true -> o servidor coloca na sala "admins" e não conta como usuário online do chat
+            socket = io(API_URL, { auth: { token: lerToken(), painel: true } });
+
+            socket.on('connect', () => definirStatus('conectado', 'Ao vivo'));
+            socket.on('disconnect', () => definirStatus('desconectado', 'Reconectando...'));
+            socket.on('connect_error', (erro) => {
+                definirStatus('desconectado', erro.message === 'APENAS_ADMIN' ? 'Sem permissão' : 'Offline');
+            });
+
+            // Evento principal: a quantidade de tokens de cada resposta da IA
+            socket.on('novoGastoDeToken', (quantidade) => {
+                if (!dados) return;
+
+                dados.totais.totalTokens += quantidade;
+                dados.totais.respostasIA += 1;
+                dados.totais.totalMensagens += 1;
+                atualizarKpis();
+
+                const hoje = dados.porDia.find((d) => d.data === diaDeHoje());
+                if (hoje) {
+                    hoje.tokens += quantidade;
+                    hoje.mensagens += 1;
+                    desenharGraficoTokens(); // a barra de hoje "sobe" sozinha
+                    desenharTabelaDias();
+                }
+
+                const cartao = document.getElementById('kpiTokensCartao');
+                cartao.classList.remove('pulsou');
+                void cartao.offsetWidth; // reinicia a animação
+                cartao.classList.add('pulsou');
+            });
+
+            // Detalhe (origem) para o gráfico por origem e a lista ao vivo
+            socket.on('detalheGastoDeToken', ({ quantidade, origem, dataHora }) => {
+                if (!dados) return;
+
+                const item = dados.porOrigem.find((o) => o.origem === origem);
+                if (item) { item.tokens += quantidade; item.mensagens += 1; }
+                else dados.porOrigem.push({ origem, tokens: quantidade, mensagens: 1 });
+                desenharGraficoOrigem();
+
+                const feed = document.getElementById('feed');
+                const vazio = feed.querySelector('.vazio');
+                if (vazio) vazio.remove();
+
+                const li = document.createElement('li');
+                const texto = document.createElement('span');
+                texto.innerText = `${NOMES_ORIGEM[origem] || origem}: ${numero(quantidade)} tokens`;
+                const hora = document.createElement('span');
+                hora.className = 'hora';
+                hora.innerText = new Date(dataHora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                li.append(texto, hora);
+                feed.prepend(li);
+                while (feed.children.length > 30) feed.lastChild.remove();
+            });
+        }
+
+        iniciar();
+    </script>
+</body>
+</html>
